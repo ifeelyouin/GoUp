@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Ranking{% endblock %}
+{% block header %}<h1>Ranking</h1>{% endblock %}
+{% block content %}
+<div class="tabs" aria-label="Who to compare with">
+  {% for key, label in scopes.items() %}<a href="{{ url_for('leaderboard', scope=key, metric=metric) }}" class="{{ 'on' if scope == key }}">{{ label }}{% if key == 'region' %} ({{ me.region }}){% endif %}</a>{% endfor %}
+</div>
+<div class="tabs" aria-label="Rank by">
+  {% for key, label in metrics.items() %}<a href="{{ url_for('leaderboard', scope=scope, metric=key) }}" class="{{ 'on' if metric == key }}">{{ label }}</a>{% endfor %}
+</div>
+{% if mine %}
+<div class="card blue"><b>You are #{{ mine.rank }}</b> <span class="muted">of {{ rows | length }}</span></div>
+{% elif dormant %}
+<div class="card"><b>You are not listed.</b> <span class="small muted">No workouts for 3 months. Log one to come back.</span></div>
+{% else %}
+<div class="card"><b>You are not listed yet.</b> <span class="small muted">Rankings need 4 weeks of records: {{ days_left }} days to go.</span></div>
+{% endif %}
+<table>
+  <tr><th>#</th><th>Lifter</th><th class="r">{{ metrics[metric] }}</th></tr>
+  {% for r in rows %}
+  <tr class="{{ 'me' if r.is_me }}"><td class="num">{{ r.rank }}</td>
+    <td>{{ r.name }}{% if r.is_me %} (you){% endif %}<br><span class="small muted">{{ r.tier }} · {{ r.region }}</span></td>
+    <td class="r num">{{ '%.1f' % r.value }}</td></tr>
+  {% else %}<tr><td colspan="3" class="muted">Nobody here yet.</td></tr>{% endfor %}
+</table>
+<p class="small muted" style="margin-top:12px">Other lifters are sample data generated for this demo.</p>
+{% endblock %}

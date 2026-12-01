@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}GoUp{% endblock %} · GoUp</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="app">
+  <header class="top">{% block header %}<h1>GoUp</h1>{% endblock %}</header>
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+    <div class="flash {{ category }}" role="status">{{ message }}</div>
+  {% endfor %}
+  <main>{% block content %}{% endblock %}</main>
+  {% block nav %}
+  <nav class="bottom" aria-label="Main">
+    <a href="{{ url_for('home') }}" class="{{ 'on' if nav == 'home' }}"><span class="dot"></span>Home</a>
+    <a href="{{ url_for('workout_start') }}" class="{{ 'on' if nav and nav.startswith('workout') }}"><span class="dot"></span>Workout</a>
+    <a href="{{ url_for('stats') }}" class="{{ 'on' if nav == 'stats' }}"><span class="dot"></span>Stats</a>
+    <a href="{{ url_for('leaderboard') }}" class="{{ 'on' if nav == 'leaderboard' }}"><span class="dot"></span>Ranking</a>
+  </nav>
+  {% endblock %}
+</div>
+{% block scripts %}{% endblock %}
+</body>
+</html>

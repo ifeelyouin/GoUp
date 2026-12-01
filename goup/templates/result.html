@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Workout result{% endblock %}
+{% block header %}<h1>Today's growth</h1><a class="btn text small" href="{{ url_for('home') }}">Close</a>{% endblock %}
+{% block content %}
+<p class="muted small">{{ session.started_at.strftime('%b %d, %H:%M') }} · {{ report.effective_sets }} effective sets</p>
+
+{% for group, old, new in report.promotions %}
+<div class="card blue">
+  <p class="eyebrow">Promotion</p>
+  <p style="font-size:22px;font-weight:800;margin:4px 0">{{ GROUP_LABELS[group] }}: {{ old }} → {{ new }}</p>
+  <p class="small muted">You lifted the test weight, so every {{ GROUP_LABELS[group] | lower }} muscle is now at least the start of {{ new }}.</p>
+</div>
+{% endfor %}
+
+<div class="card">
+  <div class="row" style="justify-content:space-between">
+    <div><p class="small muted">Overall stat</p><p class="big num" style="font-size:28px">{{ '%.1f' % report.overall_after }}</p></div>
+    <div style="text-align:right"><p class="small muted">Change</p><p class="big num" style="font-size:28px;color:var(--primary-strong)">+{{ '%.2f' % (report.overall_after - report.overall_before) }}</p></div>
+  </div>
+  <p class="small muted">{{ tier_label(report.overall_after) }} · consistency bonus +{{ '%.0f' % (report.consistency / 5) }}% at the start of this workout</p>
+</div>
+
+{% if report.records %}
+<h2>New personal records</h2>
+{% for ex, w, reps in report.records %}<p><span class="tag blue">Record</span> {{ EXERCISES[ex].name }} {{ '%g' % w }} kg × {{ reps }}</p>{% endfor %}
+{% endif %}
+
+<h2>What grew</h2>
+{% for g in changed %}
+<div class="card line">
+  <div class="row" style="justify-content:space-between"><b>{{ g.label }}</b>
+    <span class="num small" style="text-align:right">{{ ('%.1f' % g.before) if g.before is not none else 'new' }} → <b>{{ '%.1f' % g.after }}</b> · {{ tier_label(g.after) }}</span></div>
+  {% for name, before, after in g.muscles %}
+  <div class="row small" style="margin-top:6px"><span>{{ name }}</span><span class="num muted" style="text-align:right">{{ '%.1f' % before }} → {{ '%.1f' % after }}</span><span class="num" style="flex:0 0 52px;text-align:right;color:var(--primary-strong);font-weight:700">+{{ '%.2f' % (after - before) }}</span></div>
+  {% endfor %}
+</div>
+{% else %}
+<p class="muted">No stat changed. Sets need 5+ reps at 60% of your best to count.</p>
+{% endfor %}
+
+{% if report.flagged %}
+<div class="card" style="background:#FDECEC">
+  <p><b>Not counted</b></p>
+  <p class="small">These sets were more than 30% above your previous best, so they were set aside: {% for ex, w, reps in report.flagged %}{{ EXERCISES[ex].name }} {{ '%g' % w }} kg × {{ reps }}{{ ', ' if not loop.last }}{% endfor %}.</p>
+</div>
+{% endif %}
+
+<div class="row" style="margin-top:16px">
+  <a class="btn ghost" href="{{ url_for('leaderboard') }}">See ranking</a>
+  <a class="btn" href="{{ url_for('home') }}">Done</a>
+</div>
+{% endblock %}

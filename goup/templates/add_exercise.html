@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Add exercise{% endblock %}
+{% block header %}<h1>Add exercise</h1><a class="btn text small" href="{{ url_for('workout', session_id=session.id) }}">Back</a>{% endblock %}
+{% block content %}
+<form method="post">
+  {% for g in groups %}
+  <h2>{{ g.label }}</h2>
+  <div class="list">
+    {% for ex in g['items'] %}
+    <label class="check-row">
+      <input type="checkbox" name="exercises" value="{{ ex.id }}" {{ 'checked disabled' if ex.have }}>
+      <b>{{ ex.name }}</b>
+      <span class="small muted">{{ 'In workout' if ex.have }}</span>
+    </label>
+    {% endfor %}
+  </div>
+  {% endfor %}
+  <button class="btn block" type="submit" style="margin-top:16px">Add to workout</button>
+</form>
+{% endblock %}

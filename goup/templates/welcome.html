@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Your starting tier{% endblock %}
+{% block nav %}{% endblock %}
+{% block content %}
+<p class="eyebrow">Your starting tier</p>
+<p class="big">{{ overall.tier }}</p>
+<p class="muted">Overall stat <b class="num">{{ '%.1f' % overall.stat }}</b> out of 100</p>
+<div class="list" style="margin-top:16px">
+  {% for c in groups %}
+  <div class="grouprow">
+    <b>{{ c.label }}</b>
+    {% if c.rated %}<div class="bar"><span style="width:{{ c.stat }}%"></span></div>{% else %}<span class="small muted">After first workout</span>{% endif %}
+    <span class="small muted">{{ c.tier }}</span>
+    <span class="num" style="text-align:right">{{ '%.1f' % c.stat if c.rated else '–' }}</span>
+  </div>
+  {% endfor %}
+</div>
+<a class="btn block" href="{{ url_for('home') }}" style="margin-top:20px">Start GoUp</a>
+{% endblock %}

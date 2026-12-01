@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+data/goup_data.json
+data/*.tmp
+data/*.broken-*

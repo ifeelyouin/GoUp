@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Sign up{% endblock %}
+{% block header %}<h1>Welcome to GoUp</h1>{% endblock %}
+{% block nav %}{% endblock %}
+{% block content %}
+<p class="muted">Your lifts today decide your starting tier. Every workout after that raises your stats at the speed real muscle grows.</p>
+<form method="post">
+  <h2>About you</h2>
+  <label class="field">Nickname <input type="text" name="name" value="{{ form.get('name', '') }}" required maxlength="20"></label>
+  <div class="row">
+    <label class="field">Age <input type="number" name="age" min="14" max="90" value="{{ form.get('age', 22) }}" required></label>
+    <label class="field">Bodyweight (kg) <input type="number" name="bodyweight" min="30" max="250" step="0.1" value="{{ form.get('bodyweight', 75) }}" required></label>
+  </div>
+  <div class="row">
+    <label class="field">District
+      <select name="region">{% for r in regions %}<option {{ 'selected' if form.get('region') == r }}>{{ r }}</option>{% endfor %}</select>
+    </label>
+    <label class="field">Workouts per week <input type="number" name="weekly_goal" min="1" max="7" value="{{ form.get('weekly_goal', 3) }}"></label>
+  </div>
+
+  <h2>Your 3-rep max</h2>
+  <p class="small muted">The heaviest weight you can lift 3 times. Leave a box empty if you don't know: that body part is rated after your first workout.</p>
+  {% for group, ex in lifts %}
+    <label class="field">{{ EXERCISES[ex].name }} <span class="small muted">({{ GROUP_LABELS[group] }}{% if EXERCISES[ex].load == 'bodyweight' %}, extra kg on top of bodyweight, 0 if none{% endif %})</span>
+      <input type="number" name="{{ ex }}" min="0" max="400" step="0.5" value="{{ form.get(ex, '') }}" placeholder="kg">
+    </label>
+  {% endfor %}
+  <p class="small muted">Core has no test lift yet, so it starts at the average of your other body parts.</p>
+  <button class="btn block" type="submit" style="margin-top:16px">See my starting tier</button>
+</form>
+{% endblock %}

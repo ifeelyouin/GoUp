@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Workout{% endblock %}
+{% block header %}
+<div><h1>Workout</h1><p class="small muted">{{ elapsed }} min · {{ session.parts | map('extract', GROUP_LABELS) | join(' + ') }}</p></div>
+<form method="post" action="{{ url_for('cancel_workout', session_id=session.id) }}"><button class="btn text small" type="submit">Cancel</button></form>
+{% endblock %}
+{% block content %}
+<div class="row" style="justify-content:space-between">
+  <b style="flex:0 0 auto">{{ items | length }} exercises</b>
+  <div style="display:flex;justify-content:flex-end;gap:4px">
+    {% if sorting %}
+      <a class="btn text small" href="{{ url_for('workout', session_id=session.id) }}">Done reordering</a>
+    {% else %}
+      <a class="btn text small" href="{{ url_for('workout', session_id=session.id, sort=1) }}">Reorder</a>
+      <a class="btn text small" href="{{ url_for('add_exercise', session_id=session.id) }}">+ Add exercise</a>
+    {% endif %}
+  </div>
+</div>
+
+{% for it in items %}
+{% if sorting %}
+<div class="exercise" style="display:grid;grid-template-columns:1fr 48px 48px;gap:6px;align-items:center;padding:6px 8px 6px 14px">
+  <b>{{ it.name }}</b>
+  <form method="post" action="{{ url_for('move_exercise', session_id=session.id) }}"><input type="hidden" name="ex" value="{{ it.index }}"><input type="hidden" name="dir" value="up"><button class="tick" type="submit" aria-label="Move {{ it.name }} up" {{ 'disabled' if loop.first }}>↑</button></form>
+  <form method="post" action="{{ url_for('move_exercise', session_id=session.id) }}"><input type="hidden" name="ex" value="{{ it.index }}"><input type="hidden" name="dir" value="down"><button class="tick" type="submit" aria-label="Move {{ it.name }} down" {{ 'disabled' if loop.last }}>↓</button></form>
+</div>
+{% else %}
+<details class="exercise {{ 'open' if it.open }}" id="ex{{ it.index }}" {{ 'open' if it.open }}>
+  <summary>
+    <span class="badge-no {{ 'done' if it.finished }}">{{ '✓' if it.finished else loop.index }}</span>
+    <span><b>{{ it.name }}</b><br><span class="small muted">
+      {% if it.finished %}Done · {{ it.done_count }} sets{% elif it.done_count %}{{ it.done_count }} {{ 'set' if it.done_count == 1 else 'sets' }} checked{% else %}{{ it.rows | length }} sets planned{% endif %}</span></span>
+    <span class="small muted">{{ '▲' if it.open else '▼' }}</span>
+  </summary>
+  <div class="exbody">
+    {% if it.test %}
+    <div class="card blue" style="margin-top:0;padding:10px 12px">
+      <span class="small"><b>{{ it.test.tier }} promotion test:</b> {% if it.test.bodyweight_lift %}+{% endif %}{{ '%g' % it.test.weight }} kg × 3</span>
+    </div>
+    {% endif %}
+    <p class="small muted">Best 3-rep: {{ ('%g kg' % it.best) if it.best is not none else 'none yet' }} · Rest {{ it.rest // 60 }}:{{ '%02d' % (it.rest % 60) }}</p>
+    <div class="sethead"><span>Set</span><span>{{ '+kg' if it.bodyweight else 'kg' }}</span><span>Reps</span><span>Last time</span><span>Done</span></div>
+    {% for r in it.rows %}
+    <form method="post" action="{{ url_for('update_set', session_id=session.id) }}" class="setrow {{ 'done' if r.done }}">
+      <input type="hidden" name="ex" value="{{ it.index }}"><input type="hidden" name="set" value="{{ r.index }}">
+      <span class="no">{{ r.index + 1 }}</span>
+      <input type="number" name="weight" value="{{ '%g' % r.weight }}" min="0" max="500" step="0.5" aria-label="Set {{ r.index + 1 }} weight">
+      <input type="number" name="reps" value="{{ r.reps }}" min="0" max="100" aria-label="Set {{ r.index + 1 }} reps">
+      <span class="prev">{% if r.passes %}<span class="tag blue">Passed</span>{% elif r.record %}<span class="tag blue">Record</span>{% elif r.done %}<span class="tag">{{ 'Counts' if r.effective else 'Too light' }}</span>{% else %}{{ r.prev }}{% endif %}</span>
+      <button class="tick" type="submit" name="op" value="{{ 'undo' if r.done else 'done' }}" aria-label="{{ 'Uncheck' if r.done else 'Check' }} set {{ r.index + 1 }}">✓</button>
+    </form>
+    {% endfor %}
+    <div class="row" style="margin-top:6px">
+      <form method="post" action="{{ url_for('add_set', session_id=session.id) }}"><input type="hidden" name="ex" value="{{ it.index }}"><button class="btn text" type="submit">+ Add set</button></form>
+      <form method="post" action="{{ url_for('remove_set', session_id=session.id) }}" style="text-align:right"><input type="hidden" name="ex" value="{{ it.index }}"><button class="btn text" style="color:var(--muted)" type="submit">Remove last set</button></form>
+    </div>
+    <p class="small muted">A set counts toward growth with 5+ reps at 60% or more of your best. Change a number, then press ✓.</p>
+    <form method="post" action="{{ url_for('finish_exercise', session_id=session.id) }}" style="margin-top:8px">
+      <input type="hidden" name="ex" value="{{ it.index }}">
+      <button class="btn ghost block" type="submit">{{ it.finish_label }}</button>
+    </form>
+  </div>
+</details>
+{% endif %}
+{% endfor %}
+
+<form method="post" action="{{ url_for('finish_workout', session_id=session.id) }}" style="margin-top:20px">
+  <button class="btn block {{ '' if all_done else 'ghost' }}" type="submit">{{ 'Finish and see my growth' if all_done else 'End workout' }}</button>
+</form>
+
+<div class="resting" id="rest" role="timer" aria-live="polite">
+  <span>Rest</span><span class="time" id="rest-time">0:00</span>
+  <button type="button" data-add="-15">−15s</button><button type="button" data-add="15">+15s</button><button type="button" data-add="skip">Skip</button>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+// Rest timer: starts after a set is checked (the server sends ?rest=seconds).
+(function () {
+  var left = {{ rest or 0 }};
+  var bar = document.getElementById('rest'), label = document.getElementById('rest-time');
+  if (!left) return;
+  function show() { label.textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0'); }
+  bar.classList.add('show'); show();
+  var timer = setInterval(function () {
+    left -= 1;
+    if (left <= 0) { clearInterval(timer); label.textContent = 'Go!'; setTimeout(function () { bar.classList.remove('show'); }, 1500); return; }
+    show();
+  }, 1000);
+  bar.addEventListener('click', function (e) {
+    var add = e.target.getAttribute('data-add');
+    if (!add) return;
+    if (add === 'skip') { left = 0; clearInterval(timer); bar.classList.remove('show'); return; }
+    left = Math.max(1, left + parseInt(add, 10)); show();
+  });
+  history.replaceState(null, '', location.pathname + location.search.replace(/([?&])rest=\d+&?/, '$1').replace(/[?&]$/, '') + location.hash);
+})();
+</script>
+{% endblock %}

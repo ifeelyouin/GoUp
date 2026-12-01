@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Routines{% endblock %}
+{% block header %}<h1>My routines</h1><a class="btn text small" href="{{ url_for('workout_start') }}">Back</a>{% endblock %}
+{% block content %}
+<p class="small muted">Save a routine on the "Choose exercises" screen.</p>
+<div class="list">
+  {% for r in routines %}
+  <form method="post" class="row" style="padding:10px 0">
+    <input type="hidden" name="name" value="{{ r.name }}">
+    <div style="flex:3;min-width:0"><b>{{ r.name }}</b><p class="small muted">{{ r.exercise_ids | map('extract', EXERCISES) | map(attribute='name') | join(' · ') }}</p></div>
+    <button class="btn danger small" style="flex:0 0 auto" type="submit">Delete</button>
+  </form>
+  {% else %}<p class="muted">No routines yet.</p>{% endfor %}
+</div>
+{% endblock %}

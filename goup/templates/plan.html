@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Choose exercises{% endblock %}
+{% block header %}<h1>Choose exercises</h1><a class="btn text small" href="{{ url_for('workout_start') }}">Back</a>{% endblock %}
+{% block content %}
+<p class="muted small">Pick at least one exercise for every body part you chose.</p>
+<form method="post">
+  <input type="hidden" name="parts" value="{{ parts_csv }}">
+  {% for p in parts %}
+  <h2>{{ p.label }}</h2>
+  <div class="list">
+    {% for ex in p['items'] %}
+    <label class="check-row">
+      <input type="checkbox" name="exercises" value="{{ ex.id }}" {{ 'checked' if ex.checked }}>
+      <span><b>{{ ex.name }}</b>{% if ex.test %} <span class="tag soft">Promotion test</span>{% endif %}<br><span class="small muted">{{ ex.targets }}</span></span>
+      <span class="small muted">{% if ex.best is not none %}{{ ('Best +%g kg' % ex.best) if ex.bodyweight else ('Best %g kg' % ex.best) }}{% endif %}</span>
+    </label>
+    {% endfor %}
+  </div>
+  {% endfor %}
+  <label class="field" style="margin-top:24px">Save as a routine (optional)
+    <input type="text" name="routine" value="{{ routine_name }}" placeholder="e.g. Leg day" maxlength="30">
+  </label>
+  <button class="btn block" type="submit">Start workout</button>
+</form>
+{% endblock %}

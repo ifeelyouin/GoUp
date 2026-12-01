@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block header %}<h1>GoUp</h1><a class="btn text small" href="{{ url_for('settings') }}">Settings</a>{% endblock %}
+{% block content %}
+{% if active %}
+<div class="card blue">
+  <p class="eyebrow">Workout in progress</p>
+  <a class="btn block" href="{{ url_for('workout', session_id=active.id) }}" style="margin-top:8px">Continue workout</a>
+</div>
+{% endif %}
+
+<section>
+  <p class="muted small">Today's pick</p>
+  {% if ready %}
+  <h2 style="margin-top:2px;font-size:24px">{{ ready | map(attribute='label') | join(' + ') }} day</h2>
+  <p class="muted">Fully recovered and your weakest ready parts.</p>
+  {% else %}
+  <h2 style="margin-top:2px;font-size:24px">Rest or go light</h2>
+  <p class="muted">Every part is still recovering.</p>
+  {% endif %}
+</section>
+
+{% if challenge %}
+<div class="card blue">
+  <div class="row" style="justify-content:space-between">
+    <span class="eyebrow">{{ challenge.label }} · {{ challenge.test.tier }} promotion test</span>
+    {% if challenge.best is not none %}<span class="small muted" style="text-align:right">{{ '%g' % (challenge.test.weight - challenge.best) if challenge.test.weight > challenge.best else 0 }} kg to go</span>{% endif %}
+  </div>
+  <h3 style="font-size:20px;margin:6px 0 2px">{{ challenge.test.exercise }} {% if challenge.test.bodyweight_lift %}+{% endif %}{{ '%g' % challenge.test.weight }} kg × 3</h3>
+  <p class="small muted">{% if challenge.waiting %}{{ challenge.label }} is waiting at {{ '%.1f' % challenge.cap }}. Pass the test to keep growing.{% else %}Pass it any time to jump straight to {{ challenge.test.tier }}.{% endif %}</p>
+  {% if challenge.best is not none %}
+  <div class="bar" style="margin-top:8px"><span style="width:{{ [100, challenge.best / challenge.test.weight * 100] | min if challenge.test.weight else 100 }}%"></span></div>
+  <p class="small muted" style="margin-top:4px">Best so far {{ '%g' % challenge.best }} kg × 3</p>
+  {% endif %}
+</div>
+{% endif %}
+<a class="btn block" href="{{ url_for('workout_start') }}">Start a workout</a>
+
+<h2>This week {{ this_week }} / {{ goal }} workouts</h2>
+<div class="card">
+  <div class="row" style="justify-content:space-between">
+    <div><p class="small muted">Consistency</p><p class="big num" style="font-size:28px">{{ '%.1f' % overall.consistency }}</p></div>
+    <div style="text-align:right"><p class="small muted">Growth bonus</p><p class="big num" style="font-size:28px;color:var(--primary-strong)">+{{ '%.0f' % overall.bonus }}%</p></div>
+  </div>
+  <p class="small muted">Hit your weekly goal to raise it. The last 12 weeks count, recent weeks the most.</p>
+</div>
+
+<h2 style="display:flex;justify-content:space-between;align-items:baseline">My stats <span class="tag">{{ overall.tier }} · {{ '%.1f' % overall.stat }}</span></h2>
+<div class="list">
+  {% for c in cards %}
+  <details class="sub">
+    <summary class="grouprow">
+      <b>{{ c.label }}</b>
+      {% if c.rated %}<div class="bar"><span style="width:{{ c.stat }}%"></span></div>{% else %}<span class="small muted">Not rated yet</span>{% endif %}
+      <span class="small muted">{{ c.tier }}</span>
+      <span class="num" style="text-align:right;font-weight:700">{{ '%.1f' % c.stat if c.rated else '–' }}</span>
+    </summary>
+    <div class="card" style="margin-top:0">
+      {% for name, value in c.muscles %}
+      <div class="row small"><span>{{ name }}</span><div class="bar"><span style="width:{{ value }}%"></span></div><span class="num" style="flex:0 0 40px;text-align:right">{{ '%.1f' % value }}</span></div>
+      {% endfor %}
+      {% if c.waiting %}<p class="small muted" style="margin-top:8px">Waiting for the promotion test: stats stop at {{ '%.1f' % c.cap }}.</p>{% endif %}
+      {% if c.test %}<p class="small muted" style="margin-top:8px">Next tier: {{ c.test.exercise }} {% if c.test.bodyweight_lift %}+{% endif %}{{ '%g' % c.test.weight }} kg × 3</p>{% endif %}
+    </div>
+  </details>
+  {% endfor %}
+</div>
+<p style="margin-top:16px"><a class="btn ghost block" href="{{ url_for('stats') }}">Charts and personal records</a></p>
+{% endblock %}

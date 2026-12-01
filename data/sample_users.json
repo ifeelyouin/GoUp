@@ -1,0 +1,242 @@
+[
+  {
+    "name": "IronMina",
+    "region": "Mapo-gu",
+    "overall": 54.8,
+    "consistency": 54.9,
+    "first_workout": "2026-09-22",
+    "last_workout": "2026-08-03"
+  },
+  {
+    "name": "SquatSeo",
+    "region": "Mapo-gu",
+    "overall": 55.0,
+    "consistency": 74.0,
+    "first_workout": "2026-11-17",
+    "last_workout": "2026-11-29"
+  },
+  {
+    "name": "Jiho",
+    "region": "Mapo-gu",
+    "overall": 64.5,
+    "consistency": 71.3,
+    "first_workout": "2026-02-24",
+    "last_workout": "2026-12-01"
+  },
+  {
+    "name": "BenchBear",
+    "region": "Seongbuk-gu",
+    "overall": 36.0,
+    "consistency": 65.4,
+    "first_workout": "2026-11-17",
+    "last_workout": "2026-12-01"
+  },
+  {
+    "name": "Dawn Lifter",
+    "region": "Gangnam-gu",
+    "overall": 28.3,
+    "consistency": 80.8,
+    "first_workout": "2026-02-24",
+    "last_workout": "2026-12-01"
+  },
+  {
+    "name": "Haneul",
+    "region": "Gwanak-gu",
+    "overall": 29.8,
+    "consistency": 40.7,
+    "first_workout": "2026-10-20",
+    "last_workout": "2026-12-01"
+  },
+  {
+    "name": "Yuna",
+    "region": "Seodaemun-gu",
+    "overall": 46.4,
+    "consistency": 58.4,
+    "first_workout": "2026-02-24",
+    "last_workout": "2026-11-30"
+  },
+  {
+    "name": "Doyun",
+    "region": "Songpa-gu",
+    "overall": 34.0,
+    "consistency": 57.9,
+    "first_workout": "2026-11-17",
+    "last_workout": "2026-11-28"
+  },
+  {
+    "name": "Coach Park",
+    "region": "Mapo-gu",
+    "overall": 25.1,
+    "consistency": 54.8,
+    "first_workout": "2026-10-20",
+    "last_workout": "2026-11-26"
+  },
+  {
+    "name": "Seojun",
+    "region": "Mapo-gu",
+    "overall": 60.0,
+    "consistency": 52.7,
+    "first_workout": "2025-03-11",
+    "last_workout": "2026-11-26"
+  },
+  {
+    "name": "Minseo",
+    "region": "Mapo-gu",
+    "overall": 57.2,
+    "consistency": 71.2,
+    "first_workout": "2025-10-07",
+    "last_workout": "2026-11-23"
+  },
+  {
+    "name": "LiftLog",
+    "region": "Seongbuk-gu",
+    "overall": 23.9,
+    "consistency": 50.0,
+    "first_workout": "2026-11-17",
+    "last_workout": "2026-08-03"
+  },
+  {
+    "name": "Gaon",
+    "region": "Gangnam-gu",
+    "overall": 39.2,
+    "consistency": 40.9,
+    "first_workout": "2026-07-14",
+    "last_workout": "2026-11-29"
+  },
+  {
+    "name": "Ari",
+    "region": "Gwanak-gu",
+    "overall": 32.7,
+    "consistency": 49.6,
+    "first_workout": "2026-07-14",
+    "last_workout": "2026-11-29"
+  },
+  {
+    "name": "Taeyang",
+    "region": "Seodaemun-gu",
+    "overall": 47.0,
+    "consistency": 29.2,
+    "first_workout": "2026-10-20",
+    "last_workout": "2026-11-30"
+  },
+  {
+    "name": "Rowan",
+    "region": "Songpa-gu",
+    "overall": 26.3,
+    "consistency": 49.9,
+    "first_workout": "2026-11-17",
+    "last_workout": "2026-11-29"
+  },
+  {
+    "name": "Sora",
+    "region": "Mapo-gu",
+    "overall": 38.1,
+    "consistency": 71.5,
+    "first_workout": "2025-10-07",
+    "last_workout": "2026-12-01"
+  },
+  {
+    "name": "Hyun",
+    "region": "Mapo-gu",
+    "overall": 32.7,
+    "consistency": 61.0,
+    "first_workout": "2026-11-17",
+    "last_workout": "2026-11-29"
+  },
+  {
+    "name": "Nari",
+    "region": "Mapo-gu",
+    "overall": 53.9,
+    "consistency": 52.6,
+    "first_workout": "2026-10-20",
+    "last_workout": "2026-11-23"
+  },
+  {
+    "name": "Jun",
+    "region": "Seongbuk-gu",
+    "overall": 42.1,
+    "consistency": 33.4,
+    "first_workout": "2026-11-17",
+    "last_workout": "2026-11-29"
+  },
+  {
+    "name": "Bori",
+    "region": "Gangnam-gu",
+    "overall": 36.6,
+    "consistency": 34.2,
+    "first_workout": "2026-09-22",
+    "last_workout": "2026-11-26"
+  },
+  {
+    "name": "Leo",
+    "region": "Gwanak-gu",
+    "overall": 38.5,
+    "consistency": 73.4,
+    "first_workout": "2025-03-11",
+    "last_workout": "2026-11-29"
+  },
+  {
+    "name": "Siwoo",
+    "region": "Seodaemun-gu",
+    "overall": 43.4,
+    "consistency": 54.4,
+    "first_workout": "2026-07-14",
+    "last_workout": "2026-08-03"
+  },
+  {
+    "name": "Chaeyoung",
+    "region": "Songpa-gu",
+    "overall": 49.4,
+    "consistency": 31.7,
+    "first_workout": "2025-10-07",
+    "last_workout": "2026-11-23"
+  },
+  {
+    "name": "Mason",
+    "region": "Mapo-gu",
+    "overall": 43.0,
+    "consistency": 73.7,
+    "first_workout": "2025-03-11",
+    "last_workout": "2026-11-23"
+  },
+  {
+    "name": "Eunbi",
+    "region": "Mapo-gu",
+    "overall": 56.8,
+    "consistency": 65.5,
+    "first_workout": "2026-09-22",
+    "last_workout": "2026-11-30"
+  },
+  {
+    "name": "Kai",
+    "region": "Mapo-gu",
+    "overall": 53.4,
+    "consistency": 67.1,
+    "first_workout": "2026-02-24",
+    "last_workout": "2026-11-29"
+  },
+  {
+    "name": "Daeho",
+    "region": "Seongbuk-gu",
+    "overall": 40.5,
+    "consistency": 39.9,
+    "first_workout": "2026-10-20",
+    "last_workout": "2026-11-28"
+  },
+  {
+    "name": "Yerin",
+    "region": "Gangnam-gu",
+    "overall": 47.1,
+    "consistency": 81.3,
+    "first_workout": "2026-11-17",
+    "last_workout": "2026-11-29"
+  },
+  {
+    "name": "Theo",
+    "region": "Gwanak-gu",
+    "overall": 52.4,
+    "consistency": 22.2,
+    "first_workout": "2026-10-20",
+    "last_workout": "2026-11-29"
+  }
+]
