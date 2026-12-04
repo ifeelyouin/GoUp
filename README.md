@@ -108,6 +108,6 @@ Growth speed is set to match published estimates of natural muscle gain (Lyle Mc
 
 | Member | Role |
 | --- | --- |
-| [Ryu Sung Ouk] | Stat engine: `data.py`, `engine.py`, `tests/test_engine.py` |
-| [Son Siwoo] | Records and storage: `models.py`, `storage.py`, `leaderboard.py`, `seed.py` |
-| [Alduhaim Aseel] | Screens and charts: `web.py`, `charts.py`, templates, CSS, web tests |
+| Ryu Sung Ouk | Stat engine: `data.py`, `engine.py`, `tests/test_engine.py` |
+| Son Siwoo | Records and storage: `models.py`, `storage.py`, `leaderboard.py`, `seed.py` |
+| Alduhaim Aseel | Screens and charts: `web.py`, `charts.py`, templates, CSS, web tests |
