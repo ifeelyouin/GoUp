@@ -102,7 +102,6 @@ Growth speed is set to match published estimates of natural muscle gain (Lyle Mc
 - [Strength Level](https://strengthlevel.com/strength-standards/male/kg) — strength standards used to check the tier table.
 - Epley formula for estimated 1-rep max.
 - Visual style follows the colors of the Wanted Design System (CC BY 4.0) used in our Figma prototype.
-- [AI ASSISTANCE: state how AI tools were used, following the course policy.]
 
 ## Team
 
