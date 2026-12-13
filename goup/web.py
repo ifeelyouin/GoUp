@@ -1,7 +1,5 @@
 """Flask web app: every screen of GoUp.
 
-Owner: Member C (screens & charts).
-
 Each route reads the JSON store, replays the stat engine and renders a Jinja
 template. Forms post back to a route, which validates, saves and redirects
 (the Post/Redirect/Get pattern), so refreshing a page never repeats an action.

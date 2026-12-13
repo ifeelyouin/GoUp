@@ -1,6 +1,5 @@
 """Saving and loading the user's data as a JSON file, plus CSV export.
 
-Owner: Member B (records & storage).
 
 The whole app state lives in one JSON file. Writes go to a temporary file
 first and then replace the real one, so a crash never leaves half a file.

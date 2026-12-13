@@ -1,6 +1,5 @@
 """Charts drawn with matplotlib and returned as PNG bytes.
 
-Owner: Member C (screens & charts).
 
 Every chart shows one measure in one colour, with a quiet grid and the
 numbers that matter written on the chart, so nothing depends on colour alone.

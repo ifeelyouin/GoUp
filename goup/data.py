@@ -1,6 +1,5 @@
 """Static game data: muscles, exercises and the tier table.
 
-Owner: Member A (stat engine).
 
 Everything here is plain Python data (dicts, tuples, lists) so the rest of the
 app can look things up without touching a database.

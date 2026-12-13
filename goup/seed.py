@@ -1,6 +1,5 @@
 """Create demo data: a lifter with 16 weeks of history and sample users for the leaderboard.
 
-Owner: Member B (records & storage).
 
 Run:  python -m goup.seed            (writes data/sample_users.json and, if absent, data/goup_data.json)
       python -m goup.seed --force    (also replaces an existing data/goup_data.json)

@@ -1,6 +1,5 @@
 """Domain objects: profile, workout sessions, sets and routines.
 
-Owner: Member B (records & storage).
 
 Each class knows how to validate itself and how to turn itself into a plain
 dict (for JSON) and back.

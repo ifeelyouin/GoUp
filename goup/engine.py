@@ -1,6 +1,5 @@
 """The stat engine: turns workout records into muscle stats, tiers and promotions.
 
-Owner: Member A (stat engine).
 
 Design in one paragraph
 -----------------------
