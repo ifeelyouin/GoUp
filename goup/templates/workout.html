@@ -75,7 +75,6 @@
 {% endblock %}
 {% block scripts %}
 <script>
-// Rest timer: starts after a set is checked (the server sends ?rest=seconds).
 (function () {
   var left = {{ rest or 0 }};
   var bar = document.getElementById('rest'), label = document.getElementById('rest-time');

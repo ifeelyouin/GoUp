@@ -1,4 +1,4 @@
-"""Tests for storage (Member B) and the web screens (Member C)."""
+"""Storage tests by Son Siwoo and web tests by Alduhaim Aseel."""
 
 import json
 import re
@@ -17,8 +17,6 @@ NOW = datetime(2026, 12, 7, 18, 0)
 def make_profile():
     return Profile("Tester", 22, 75, "Mapo-gu", 3, {"bench_press": 60, "squat": 85}, NOW)
 
-
-# --- storage ----------------------------------------------------------------
 
 def test_store_round_trip(tmp_path):
     path = tmp_path / "data.json"
@@ -58,8 +56,6 @@ def test_one_workout_at_a_time(tmp_path):
         store.start_session(["chest"], ["bench_press"], now=NOW)
 
 
-# --- web: a whole workout from sign-up to result ---------------------------
-
 @pytest.fixture()
 def client(tmp_path):
     samples = tmp_path / "samples.json"
@@ -90,7 +86,7 @@ def test_full_workout_flow(client):
     assert b"Silver" in client.get("/welcome").data
     r = client.post("/workout/start", data={"parts": ["legs", "core"]})
     assert "parts=legs,core" in r.headers["Location"]
-    # Core without an exercise is refused.
+
     r = client.post("/workout/plan", data={"parts": "legs,core", "exercises": ["squat"]})
     assert b"Pick at least one exercise for: Core" in r.data
     r = client.post("/workout/plan", data={"parts": "legs,core", "exercises": ["squat", "crunch"],
@@ -100,7 +96,7 @@ def test_full_workout_flow(client):
     assert b"Leg day" in client.get("/routines").data
     page = client.get(workout_url).data
     assert b"Gold promotion test" in page and b"92.5" in page
-    # Check a set at the test weight: promotion; rest timer is requested.
+
     r = client.post(f"/workout/{sid}/set", data={"ex": 0, "set": 0, "weight": "92.5", "reps": "3", "op": "done"})
     assert "rest=120" in r.headers["Location"]
     client.post(f"/workout/{sid}/add-set", data={"ex": 0})

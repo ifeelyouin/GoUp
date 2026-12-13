@@ -1,9 +1,4 @@
-"""Domain objects: profile, workout sessions, sets and routines.
-
-
-Each class knows how to validate itself and how to turn itself into a plain
-dict (for JSON) and back.
-"""
+"""Workout data models and validation."""
 
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -12,7 +7,7 @@ from .data import EXERCISES, GROUPS
 
 
 class ValidationError(ValueError):
-    """Raised when user input does not make sense (negative weight, unknown exercise...)."""
+    """Invalid profile, workout or routine data."""
 
 
 def _parse_time(value):
@@ -24,7 +19,6 @@ def _time_str(value):
 
 
 def parse_number(text, label, minimum=0.0, maximum=1000.0, integer=False):
-    """Convert form text to a number, raising ValidationError with a readable message."""
     try:
         value = int(text) if integer else float(text)
     except (TypeError, ValueError):
@@ -41,7 +35,7 @@ class Profile:
     bodyweight: float
     region: str
     weekly_goal: int = 3
-    # exercise_id -> 3-rep max entered at sign-up (pull_up: added kg). Missing = skipped.
+    # Omit skipped lifts. Pull-up 3RM excludes bodyweight.
     initial_lifts: dict = field(default_factory=dict)
     created_at: datetime = field(default_factory=datetime.now)
 
@@ -151,7 +145,6 @@ class WorkoutSession:
         self.exercises.append(ExerciseEntry(exercise_id, sets or []))
 
     def move(self, index, step):
-        """Move an exercise up (step=-1) or down (step=+1) in the list."""
         target = index + step
         if 0 <= index < len(self.exercises) and 0 <= target < len(self.exercises):
             self.exercises[index], self.exercises[target] = self.exercises[target], self.exercises[index]
@@ -186,7 +179,7 @@ class Routine:
 
     @property
     def parts(self):
-        """Groups this routine covers, in the usual group order."""
+        """Return muscle groups in catalog order."""
         used = {EXERCISES[e]["group"] for e in self.exercise_ids}
         return [g for g in GROUPS if g in used]
 

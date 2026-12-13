@@ -1,13 +1,4 @@
-"""Static game data: muscles, exercises and the tier table.
-
-
-Everything here is plain Python data (dicts, tuples, lists) so the rest of the
-app can look things up without touching a database.
-"""
-
-# ---------------------------------------------------------------------------
-# Muscles: 6 groups, 18 muscles
-# ---------------------------------------------------------------------------
+"""Exercise catalog and tier thresholds."""
 
 GROUPS = {
     "chest": ("upper_chest", "mid_chest", "lower_chest"),
@@ -48,14 +39,11 @@ MUSCLE_LABELS = {
     "calves": "Calves",
 }
 
-# Which group each muscle belongs to (built once from GROUPS).
 MUSCLE_GROUP = {m: g for g, muscles in GROUPS.items() for m in muscles}
 ALL_MUSCLES = tuple(MUSCLE_GROUP)
 
-# Small muscles grow a little slower in real life.
 SPEED_FACTOR = {"calves": 0.8, "forearms": 0.8}
 
-# Hours until a muscle is fully recovered after training it.
 LARGE_MUSCLES = {"upper_chest", "mid_chest", "lower_chest", "lats", "upper_back",
                  "quads", "hamstrings", "glutes"}
 RECOVERY_HOURS_LARGE = 72
@@ -66,10 +54,7 @@ def recovery_hours(muscle):
     return RECOVERY_HOURS_LARGE if muscle in LARGE_MUSCLES else RECOVERY_HOURS_SMALL
 
 
-# ---------------------------------------------------------------------------
-# Tiers: (name, first stat of the tier, bench 3-rep-max / bodyweight ratio)
-# ---------------------------------------------------------------------------
-
+# (tier, minimum stat, bench 3RM / bodyweight)
 TIERS = (
     ("Iron", 0, 0.00),
     ("Bronze", 10, 0.45),
@@ -79,17 +64,12 @@ TIERS = (
     ("Diamond", 85, 1.35),
     ("Master", 95, 1.60),
 )
-# The ratio at which the stat reaches 100 (used only to interpolate inside Master).
+# Upper interpolation point for Master.
 TOP_RATIO = 1.85
 DIVISIONS = ("III", "II", "I")
 
-# ---------------------------------------------------------------------------
-# Exercises
-#   targets: muscle -> stimulus (1.0 primary, 0.5 secondary, 0.25 minor)
-#   load: "weight" (barbell/dumbbell/machine kg) or "bodyweight" (added kg)
-#   rest: default rest timer in seconds
-# ---------------------------------------------------------------------------
-
+# Stimulus per set is 1.0 for primary muscles, 0.5 for secondary and 0.25 for minor.
+# Bodyweight exercises record only the added weight in kg. Rest times are in seconds.
 EXERCISES = {
     # chest
     "bench_press": {"name": "Bench press", "group": "chest", "load": "weight", "rest": 120,
@@ -155,8 +135,8 @@ EXERCISES = {
                    "targets": {"calves": 1.0}},
 }
 
-# Promotion test lift for each group and how heavy it is compared with the bench press.
-# Core has no test yet (a rep-based table is still undecided), so its stat is not capped.
+# (test exercise, multiplier relative to bench press)
+# Core has no promotion test or tier cap.
 TEST_LIFTS = {
     "chest": ("bench_press", 1.00),
     "legs": ("squat", 1.35),
@@ -167,5 +147,4 @@ TEST_LIFTS = {
 
 
 def exercises_for_group(group):
-    """Return [(exercise_id, info), ...] for one muscle group, in catalog order."""
     return [(ex_id, info) for ex_id, info in EXERCISES.items() if info["group"] == group]

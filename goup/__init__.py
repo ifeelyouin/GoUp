@@ -1,3 +1,3 @@
-"""GoUp: a workout tracker that turns real lifting into game-style muscle stats."""
+"""GoUp workout tracker."""
 
 __version__ = "1.0.0"

@@ -1,10 +1,4 @@
-"""Saving and loading the user's data as a JSON file, plus CSV export.
-
-
-The whole app state lives in one JSON file. Writes go to a temporary file
-first and then replace the real one, so a crash never leaves half a file.
-A corrupted file is moved aside (not deleted) and the app starts fresh.
-"""
+"""Save through a temporary file and keep damaged JSON files as backups."""
 
 import csv
 import io
@@ -27,10 +21,9 @@ class Store:
         self.profile = None
         self.sessions = []
         self.routines = []
-        self.warning = None          # message shown once if the file had to be reset
+        self.warning = None
         self.load()
 
-    # -- file handling -------------------------------------------------------
     def load(self):
         if not os.path.exists(self.path):
             return
@@ -63,7 +56,6 @@ class Store:
         except OSError as exc:
             raise StorageError(f"Cannot save {self.path}: {exc}") from exc
 
-    # -- profile -------------------------------------------------------------
     def set_profile(self, profile):
         self.profile = profile.validate()
         self.save()
@@ -72,7 +64,6 @@ class Store:
         self.profile, self.sessions, self.routines = None, [], []
         self.save()
 
-    # -- workouts ------------------------------------------------------------
     def finished_sessions(self):
         return sorted((s for s in self.sessions if not s.is_active), key=lambda s: s.started_at)
 
@@ -103,7 +94,6 @@ class Store:
         self.sessions = [s for s in self.sessions if s.id != session_id]
         self.save()
 
-    # -- routines ------------------------------------------------------------
     def add_routine(self, routine):
         routine.validate()
         if any(r.name == routine.name for r in self.routines):
@@ -115,9 +105,7 @@ class Store:
         self.routines = [r for r in self.routines if r.name != name]
         self.save()
 
-    # -- export --------------------------------------------------------------
     def export_csv(self):
-        """All finished sets as CSV text (date, exercise, set, weight, reps)."""
         out = io.StringIO()
         writer = csv.writer(out)
         writer.writerow(["date", "workout_id", "exercise", "set", "weight_kg", "reps"])

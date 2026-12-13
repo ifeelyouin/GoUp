@@ -1,16 +1,11 @@
-"""Charts drawn with matplotlib and returned as PNG bytes.
-
-
-Every chart shows one measure in one colour, with a quiet grid and the
-numbers that matter written on the chart, so nothing depends on colour alone.
-"""
+"""PNG charts for the stats page."""
 
 import io
 from datetime import timedelta
 
 import matplotlib
 
-matplotlib.use("Agg")  # draw to files, no window needed
+matplotlib.use("Agg")  # Set the backend before importing pyplot.
 import matplotlib.dates as mdates  # noqa: E402
 import matplotlib.pyplot as plt  # noqa: E402
 
@@ -46,7 +41,6 @@ def _png(fig):
 
 
 def stat_history_chart(history, group=None):
-    """Line chart of the overall stat (or one group's stat) after every workout."""
     points = []
     for when, snap in history:
         value = snap["overall"] if group is None else snap["groups"].get(group)
@@ -74,7 +68,6 @@ def stat_history_chart(history, group=None):
 
 
 def weekly_sets_chart(reports, sessions, now, weeks=12):
-    """Bar chart: effective sets per week for the last `weeks` weeks."""
     starts = [week_start(now) - timedelta(weeks=k) for k in range(weeks - 1, -1, -1)]
     counts = {s: 0 for s in starts}
     for session in sessions:
@@ -83,7 +76,7 @@ def weekly_sets_chart(reports, sessions, now, weeks=12):
             counts[ws] += reports[session.id].effective_sets
     fig, ax = _figure(height=2.6)
     values = [counts[s] for s in starts]
-    colors = [BLUE] * (weeks - 1) + [BLUE_LIGHT]       # the week in progress is lighter
+    colors = [BLUE] * (weeks - 1) + [BLUE_LIGHT]
     ax.bar(range(weeks), values, color=colors, width=0.7, edgecolor="white", linewidth=1)
     ax.set_xticks(range(weeks))
     ax.set_xticklabels([s.strftime("%m/%d") for s in starts], rotation=0, fontsize=8)
@@ -96,10 +89,9 @@ def weekly_sets_chart(reports, sessions, now, weeks=12):
 
 
 def group_sets_chart(state, now):
-    """Horizontal bars: sets per group in the last 7 days, with the 10-set line."""
     labels, values = [], []
     for group, muscles in GROUPS.items():
-        # A group's weekly volume is its busiest muscle's count.
+        # Summing across muscles would count compound lifts more than once.
         values.append(max(state.sets_last_7_days(m, now) for m in muscles))
         labels.append(GROUP_LABELS[group])
     fig, ax = _figure(height=2.6)

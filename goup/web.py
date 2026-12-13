@@ -1,9 +1,4 @@
-"""Flask web app: every screen of GoUp.
-
-Each route reads the JSON store, replays the stat engine and renders a Jinja
-template. Forms post back to a route, which validates, saves and redirects
-(the Post/Redirect/Get pattern), so refreshing a page never repeats an action.
-"""
+"""Flask routes for GoUp."""
 
 import os
 from datetime import date, datetime
@@ -23,18 +18,16 @@ REGIONS = ("Mapo-gu", "Seongbuk-gu", "Gangnam-gu", "Gwanak-gu", "Seodaemun-gu", 
 
 
 def create_app(data_path=None, sample_path=None, now=None):
-    """Build the app. Tests pass their own file paths and a fixed `now`."""
     app = Flask(__name__)
     app.config["SECRET_KEY"] = os.environ.get("GOUP_SECRET", "goup-dev-key")
     app.config["DATA_PATH"] = data_path or os.path.join(ROOT, "data", "goup_data.json")
     app.config["SAMPLE_PATH"] = sample_path or os.path.join(ROOT, "data", "sample_users.json")
-    app.config["NOW"] = now          # None = real clock
+    app.config["NOW"] = now
     app.jinja_env.filters["extract"] = lambda key, container: container[key]
 
     def current_time():
         return app.config["NOW"] or datetime.now()
 
-    # -- per-request helpers -------------------------------------------------
     def store():
         if "store" not in g:
             g.store = Store(app.config["DATA_PATH"])
@@ -63,7 +56,6 @@ def create_app(data_path=None, sample_path=None, now=None):
         return {"GROUP_LABELS": GROUP_LABELS, "EXERCISES": EXERCISES, "MUSCLE_LABELS": MUSCLE_LABELS,
                 "tier_label": tier_label, "nav": request.endpoint}
 
-    # -- sign-up -------------------------------------------------------------
     @app.route("/onboarding", methods=["GET", "POST"])
     def onboarding():
         if request.method == "GET":
@@ -94,7 +86,6 @@ def create_app(data_path=None, sample_path=None, now=None):
     def welcome():
         return render_template("welcome.html", groups=group_cards(), overall=overall_card())
 
-    # -- home ----------------------------------------------------------------
     def group_cards():
         state = result().state
         now = current_time()
@@ -137,7 +128,6 @@ def create_app(data_path=None, sample_path=None, now=None):
                                challenge=challenge, this_week=this_week,
                                goal=store().profile.weekly_goal, active=store().active_session())
 
-    # -- starting a workout --------------------------------------------------
     @app.route("/workout/start", methods=["GET", "POST"])
     def workout_start():
         active = store().active_session()
@@ -218,7 +208,6 @@ def create_app(data_path=None, sample_path=None, now=None):
         return session
 
     def suggest_sets(exercise_id):
-        """Pre-fill sets from the last time this exercise was done, or from the best lift."""
         for s in reversed(store().finished_sessions()):
             for entry in s.exercises:
                 if entry.exercise_id == exercise_id and entry.done_sets:
@@ -238,7 +227,6 @@ def create_app(data_path=None, sample_path=None, now=None):
                     return entry.done_sets
         return []
 
-    # -- the workout in progress ---------------------------------------------
     def active_or_404(session_id):
         try:
             session = store().get_session(session_id)
@@ -418,7 +406,6 @@ def create_app(data_path=None, sample_path=None, now=None):
                                 "muscles": muscles})
         return render_template("result.html", session=session, report=report, changed=changed)
 
-    # -- stats, history, leaderboard ----------------------------------------
     @app.route("/stats")
     def stats():
         group = request.args.get("group")
@@ -471,7 +458,6 @@ def create_app(data_path=None, sample_path=None, now=None):
                                scopes=SCOPES, metrics=METRICS, me=me, days_left=days_left,
                                dormant=result().dormant)
 
-    # -- routines and settings ----------------------------------------------
     @app.route("/routines", methods=["GET", "POST"])
     def routines():
         if request.method == "POST":

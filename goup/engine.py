@@ -1,20 +1,4 @@
-"""The stat engine: turns workout records into muscle stats, tiers and promotions.
-
-
-Design in one paragraph
------------------------
-Only the 18 muscle stats (0-100) are stored. A group's stat is the average of
-its muscles and the overall stat is the average of the groups. Every effective
-set raises the muscles it trains by a small amount that shrinks as the stat
-approaches 100, so growth is fast for beginners and slow for veterans (about
-half the remaining gap per year with ideal training, matching published
-estimates of real muscle gain). A group cannot pass the top of its tier until
-the user lifts the promotion-test weight for 3 reps.
-
-The whole history is *replayed* from the sign-up numbers every time, so stats
-are always consistent with the records (editing or deleting a workout just
-means replaying again).
-"""
+"""Replay completed workouts from the initial lifts to calculate stats and tiers."""
 
 import math
 from dataclasses import dataclass, field
@@ -23,29 +7,23 @@ from datetime import datetime, timedelta
 from .data import (ALL_MUSCLES, EXERCISES, GROUPS, MUSCLE_GROUP, SPEED_FACTOR, TEST_LIFTS,
                    TIERS, TOP_RATIO, DIVISIONS, recovery_hours)
 
-# --- tuning constants (all starting values, adjust after testing) -----------
 GROWTH_RATE = 0.0011          # share of the remaining gap gained per ideal set
-WEEKLY_FULL_SETS = 10         # sets per muscle per 7 days that count fully
-WEEKLY_HALF_SETS = 20         # after this, extra sets count for nothing
-WEEKLY_REDUCED = 0.3          # value of sets 11-20
-RECOVERY_START = 0.3          # growth multiplier right after training a muscle
-EFFECTIVE_MIN_REPS = 5        # an effective set needs at least this many reps...
-EFFECTIVE_MIN_LOAD = 0.6      # ...with at least 60% of the 3-rep-max
-GRACE_DAYS = 14               # no decay for two weeks off
-DECAY_PER_WEEK = 0.02         # then 2% a week
-PEAK_FLOOR = 0.8              # never below 80% of the best stat ever reached
-DORMANT_DAYS = 90             # no records for 3 months = dormant
-JUMP_LIMIT = 1.3              # a set 30% above the best estimated max is flagged
+WEEKLY_FULL_SETS = 10
+WEEKLY_HALF_SETS = 20         # upper limit for reduced growth per muscle
+WEEKLY_REDUCED = 0.3
+RECOVERY_START = 0.3
+EFFECTIVE_MIN_REPS = 5
+EFFECTIVE_MIN_LOAD = 0.6      # fraction of the best 3-rep weight
+GRACE_DAYS = 14
+DECAY_PER_WEEK = 0.02
+PEAK_FLOOR = 0.8
+DORMANT_DAYS = 90
+JUMP_LIMIT = 1.3              # relative to the previous best estimated 1RM
 CONSISTENCY_WEEKS = 12
 LEADERBOARD_MIN_DAYS = 28
 
 
-# ---------------------------------------------------------------------------
-# Small pure helpers
-# ---------------------------------------------------------------------------
-
 def round_up(value, step=2.5):
-    """Round up to the next plate step (2.5 kg)."""
     return math.ceil(value / step - 1e-9) * step
 
 
@@ -78,7 +56,6 @@ def tier_ceiling(index):
 
 
 def tier_label(stat):
-    """'Silver II' style label. The three divisions split the tier evenly."""
     index = tier_index(stat)
     start = tier_start(index)
     end = 100 if index == len(TIERS) - 1 else TIERS[index + 1][1]
@@ -87,12 +64,11 @@ def tier_label(stat):
 
 
 def estimated_1rm(weight, reps):
-    """Epley formula. A 3-rep set gives weight x 1.1."""
+    """Estimate 1RM using the Epley formula."""
     return weight * (1 + reps / 30) if reps > 1 else weight
 
 
 def as_3rm(weight, reps):
-    """Convert any set to the weight you could lift for 3 reps."""
     return estimated_1rm(weight, reps) / 1.1
 
 
@@ -105,7 +81,6 @@ def age_factor(age):
 
 
 def recovery_factor(hours_since, muscle):
-    """0.3 right after training, rising in a straight line to 1.0 when recovered."""
     if hours_since is None:
         return 1.0
     full = recovery_hours(muscle)
@@ -123,7 +98,7 @@ def weekly_factor(sets_this_week):
 
 
 def test_requirement(group, bodyweight, target_tier):
-    """Weight needed (3 reps) to be promoted into target_tier, or None for groups without a test."""
+    """Return the 3-rep promotion target, using added weight for bodyweight lifts."""
     if group not in TEST_LIFTS or target_tier >= len(TIERS):
         return None
     exercise_id, multiplier = TEST_LIFTS[group]
@@ -136,7 +111,6 @@ def test_requirement(group, bodyweight, target_tier):
 
 
 def stat_from_lift(group, weight, bodyweight):
-    """Initial stat of a group from the 3-rep max of its test lift."""
     exercise_id, multiplier = TEST_LIFTS[group]
     load = weight + bodyweight if EXERCISES[exercise_id]["load"] == "bodyweight" else weight
     return ratio_to_stat(load / bodyweight / multiplier)
@@ -148,11 +122,9 @@ def week_start(moment):
 
 
 def consistency(workout_times, weekly_goal, now):
-    """Weighted share of the last 12 weeks in which the weekly goal was met (0-100).
+    """Score weekly goals with weights from 12 (newest) to 1 (oldest).
 
-    Recent weeks weigh more (12 for the latest down to 1). The week in progress
-    only joins the window once its goal is met, so the score never dips just
-    because it is Monday.
+    The current week counts only after the goal is met, so Monday starts without a penalty.
     """
     counts = {}
     for t in workout_times:
@@ -165,13 +137,8 @@ def consistency(workout_times, weekly_goal, now):
     return total / 78 * 100
 
 
-# ---------------------------------------------------------------------------
-# Replay
-# ---------------------------------------------------------------------------
-
 @dataclass
 class SessionReport:
-    """What one finished workout changed. Shown on the result screen."""
     session_id: int
     muscles_before: dict = field(default_factory=dict)
     muscles_after: dict = field(default_factory=dict)
@@ -187,8 +154,6 @@ class SessionReport:
 
 
 class StatState:
-    """All derived numbers for one user at one moment."""
-
     def __init__(self, profile):
         self.profile = profile
         self.stats = {m: 0.0 for m in ALL_MUSCLES}
@@ -203,7 +168,6 @@ class StatState:
         self.workout_times = []
         self._assign_from_signup()
 
-    # -- sign-up -------------------------------------------------------------
     def _set_group(self, group, stat):
         for m in GROUPS[group]:
             self.stats[m] = self.peak[m] = self.base[m] = stat
@@ -219,7 +183,6 @@ class StatState:
                 self.best3[exercise_id] = (weight, 3, p.created_at)
                 load = weight + (p.bodyweight if EXERCISES[exercise_id]["load"] == "bodyweight" else 0)
                 self.best_e1rm[exercise_id] = estimated_1rm(load, 3)
-        # Core has no test lift yet: it starts at the average of the rated groups.
         if self.rated_groups():
             self._set_group("core", self.average_of_rated())
 
@@ -230,7 +193,6 @@ class StatState:
         groups = self.rated_groups()
         return sum(self.group_stat(g) for g in groups) / len(groups) if groups else 0.0
 
-    # -- read-only views -----------------------------------------------------
     def group_stat(self, group):
         muscles = GROUPS[group]
         return sum(self.stats[m] for m in muscles) / len(muscles)
@@ -240,7 +202,7 @@ class StatState:
         if not groups:
             return 0.0
         value = sum(self.group_stat(g) for g in groups) / len(groups)
-        # The overall tier may be at most two tiers above the weakest group.
+        # Overall rank can be at most two tiers above the weakest group.
         weakest = min(tier_index(self.group_stat(g)) for g in groups)
         if weakest + 3 < len(TIERS):
             value = min(value, tier_start(weakest + 3) - 0.1)
@@ -267,7 +229,6 @@ class StatState:
         return {"overall": self.overall(),
                 "groups": {g: self.group_stat(g) for g in GROUPS if self.rated[g]}}
 
-    # -- time passing --------------------------------------------------------
     def apply_decay(self, now):
         for m in ALL_MUSCLES:
             last = self.last_trained[m]
@@ -286,7 +247,6 @@ class StatState:
         since = now - timedelta(days=7)
         return sum(a for t, m, a in self.weekly_log if m == muscle and since < t <= now)
 
-    # -- one workout ---------------------------------------------------------
     def apply_session(self, session):
         now = session.started_at
         p = self.profile
@@ -335,7 +295,6 @@ class StatState:
         return report
 
     def _assign_unrated(self, session, bw):
-        """A group skipped at sign-up gets its first stat from this workout."""
         for entry in session.exercises:
             group = EXERCISES[entry.exercise_id]["group"]
             if self.rated[group] or not entry.done_sets:
@@ -348,7 +307,7 @@ class StatState:
         for entry in session.exercises:
             group = EXERCISES[entry.exercise_id]["group"]
             if not self.rated[group] and entry.done_sets:
-                # No test lift logged: start from the average of the other groups (or Bronze).
+                # Without a test lift, use the rated groups or default to Bronze.
                 self._set_group(group, self.average_of_rated() if self.rated_groups() else tier_start(1))
 
     def _check_promotion(self, exercise_id, s, bw, report):
@@ -362,7 +321,7 @@ class StatState:
                 old = TIERS[self.group_tier[group]][0]
                 self.group_tier[group] += 1
                 start = tier_start(self.group_tier[group])
-                for m in GROUPS[group]:   # early promotion lifts every muscle to the new tier
+                for m in GROUPS[group]:  # Early promotion applies to the whole group.
                     if self.stats[m] < start:
                         self.stats[m] = start
                         self.peak[m] = max(self.peak[m], start)
@@ -399,7 +358,6 @@ class ReplayResult:
 
 
 def replay(profile, sessions, now=None):
-    """Rebuild every stat from sign-up and the finished workouts, oldest first."""
     now = now or datetime.now()
     state = StatState(profile)
     history = [(profile.created_at, state.snapshot())]

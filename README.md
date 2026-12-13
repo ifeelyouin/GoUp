@@ -57,15 +57,15 @@ python -m pytest
 ```
 app.py                  start the web server
 goup/
-  data.py               muscles, exercises, tier table            (Member A)
-  engine.py             stat growth, tiers, promotion, decay      (Member A)
-  models.py             Profile, WorkoutSession, SetEntry, Routine (Member B)
-  storage.py            JSON save/load, CSV export                (Member B)
-  leaderboard.py        ranking rules                             (Member B)
-  seed.py               demo data and sample users                (Member B)
-  web.py                Flask routes for every screen             (Member C)
-  charts.py             matplotlib charts                          (Member C)
-  templates/, static/   HTML pages and CSS                        (Member C)
+  data.py               muscles, exercises, tier table              (Ryu Sung Ouk)
+  engine.py             stat growth, tiers, promotion, decay        (Ryu Sung Ouk)
+  models.py             Profile, WorkoutSession, SetEntry, Routine  (Son Siwoo)
+  storage.py            JSON save/load, CSV export                  (Son Siwoo)
+  leaderboard.py        ranking rules                               (Son Siwoo)
+  seed.py               demo data and sample users                  (Son Siwoo)
+  web.py                Flask routes for every screen               (Alduhaim Aseel)
+  charts.py             matplotlib charts                           (Alduhaim Aseel)
+  templates/, static/   HTML pages and CSS                          (Alduhaim Aseel)
 tests/                  pytest: engine, storage, web flow
 data/                   goup_data.json (your data, not in git), sample_users.json
 docs/screenshots/       screenshots used in the report
